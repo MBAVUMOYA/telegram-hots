@@ -1,0 +1,37 @@
+---
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-auto w-full bg-noir text-blanc border-t border-noir">
+  <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6 text-xs tracking-wider">
+    <div class="flex flex-col items-center md:items-start gap-1">
+      <span class="font-serif text-sm uppercase tracking-[0.2em] text-blanc">
+        TELEGRAM HOTS KIDS
+      </span>
+      <span class="text-gris-moyen/80">Magazine photographique éditorial — Réservé aux adultes (18+).</span>
+    </div>
+
+    <div class="flex items-center gap-6 uppercase tracking-[0.15em] text-gris-moyen">
+      <a href="/a-propos" class="hover:text-blanc transition-colors">Ligne éditoriale</a>
+      <a href="/premium" class="hover:text-blanc transition-colors">Espaces privés</a>
+    </div>
+
+    <div class="text-center md:text-right text-gris-moyen/80">
+      <p>&copy; {currentYear} TELEGRAM HOTS KIDS. Tous droits réservés.</p>
+    </div>
+  </div>
+
+  <div class="border-t border-anthracite py-4 px-6 safe-bottom">
+    <div class="max-w-7xl mx-auto flex justify-center">
+      <a
+        href="/admin/login"
+        class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-gris-moyen/70 hover:text-blanc transition-colors"
+      >
+        <svg class="w-3.5 h-3.5 text-rouge-vif" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+        </svg>
+        <span>Espace administrateur</span>
+      </a>
+    </div>
+  </div>
+</footer>

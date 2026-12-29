@@ -1,0 +1,592 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { isAdminAuthenticated } from '../../lib/auth';
+import {
+  getAllPublications,
+  getAllCollections,
+  getHeroPublicationId,
+  getHeroFraming,
+} from '../../lib/storage';
+
+if (!isAdminAuthenticated(Astro.cookies)) {
+  return Astro.redirect('/admin/login');
+}
+
+const publications = getAllPublications();
+const collections = getAllCollections();
+const heroId = getHeroPublicationId();
+const heroPub = heroId ? publications.find((p) => p.id === heroId) : undefined;
+const heroFraming = getHeroFraming();
+
+const publishedCount = publications.filter((p) => p.published && p.moderationStatus === 'approved').length;
+const pendingCount = publications.filter((p) => !p.moderationStatus || p.moderationStatus === 'pending').length;
+const draftCount = publications.length - publishedCount;
+---
+
+<BaseLayout title="Tableau de bord — TELEGRAM HOTS KIDS">
+  <section class="py-12 border-b border-anthracite">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-[0.3em] text-rouge-vif font-semibold block mb-1">
+          Espace Administrateur Privé
+        </span>
+        <h1 class="font-serif text-3xl md:text-4xl text-blanc">Tableau de bord</h1>
+      </div>
+      <button
+        id="logout-btn"
+        type="button"
+        class="px-5 py-2.5 border border-anthracite hover:border-rouge text-xs uppercase tracking-[0.2em] text-gris-editorial hover:text-blanc transition-colors cursor-pointer self-start sm:self-auto"
+      >
+        Déconnexion
+      </button>
+    </div>
+  </section>
+
+  <!-- STATISTIQUES -->
+  <section class="py-10 border-b border-anthracite bg-anthracite/20">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="p-6 bg-noir border border-anthracite">
+        <span class="text-xs uppercase tracking-[0.2em] text-gris-editorial block mb-2">Total Publications</span>
+        <span class="font-serif text-4xl text-blanc">{publications.length}</span>
+      </div>
+      <div class="p-6 bg-noir border border-anthracite">
+        <span class="text-xs uppercase tracking-[0.2em] text-gris-editorial block mb-2">Publiées</span>
+        <span class="font-serif text-4xl text-rouge-vif">{publishedCount}</span>
+      </div>
+      <div class="p-6 bg-noir border border-anthracite">
+        <span class="text-xs uppercase tracking-[0.2em] text-gris-editorial block mb-2">Brouillons</span>
+        <span class="font-serif text-4xl text-blanc">{draftCount}</span>
+      </div>
+      <div class="p-6 bg-noir border border-anthracite">
+        <span class="text-xs uppercase tracking-[0.2em] text-gris-editorial block mb-2">Collections</span>
+        <span class="font-serif text-4xl text-blanc">{collections.length}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <!-- FORMULAIRE AJOUT PUBLICATION -->
+      <div class="lg:col-span-5 space-y-8">
+        <div class="p-6 md:p-8 bg-anthracite/30 border border-anthracite">
+          <h2 class="font-serif text-2xl text-blanc mb-6">Nouvelle publication</h2>
+          <form id="pub-form" class="space-y-4">
+            <div>
+              <label class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">
+                Photographie (adulte, non explicite)
+              </label>
+              <input
+                id="photo-input"
+                name="photo"
+                type="file"
+                accept="image/*"
+                required
+                class="w-full text-xs text-gris-editorial file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-rouge file:text-blanc file:text-xs file:uppercase file:tracking-wider cursor-pointer"
+              />
+              <div id="preview-box" class="hidden mt-4 aspect-[3/4] max-h-64 bg-noir border border-anthracite overflow-hidden">
+                <img id="preview-img" src="" alt="Aperçu" class="w-full h-full object-cover" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">Titre</label>
+              <input
+                name="title"
+                type="text"
+                required
+                class="w-full bg-noir border border-anthracite focus:border-rouge px-4 py-2.5 text-sm text-blanc outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">Description</label>
+              <textarea
+                name="description"
+                rows="3"
+                class="w-full bg-noir border border-anthracite focus:border-rouge px-4 py-2.5 text-sm text-blanc outline-none"
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">Catégorie</label>
+                <select
+                  name="category"
+                  class="w-full bg-noir border border-anthracite focus:border-rouge px-3 py-2.5 text-sm text-blanc outline-none"
+                >
+                  <option value="Série Studio">Série Studio</option>
+                  <option value="Mode & Silhouette">Mode & Silhouette</option>
+                  <option value="Haute Couture">Haute Couture</option>
+                  <option value="Portrait Nocturne">Portrait Nocturne</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">Collection</label>
+                <select
+                  name="collectionId"
+                  class="w-full bg-noir border border-anthracite focus:border-rouge px-3 py-2.5 text-sm text-blanc outline-none"
+                >
+                  <option value="">Aucune</option>
+                  {collections.map((c) => (
+                    <option value={c.id}>{c.code} — {c.title}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <p class="text-[11px] text-gris-editorial leading-relaxed border border-anthracite bg-noir/60 p-3">
+                Toute nouvelle publication est enregistrée <strong class="text-blanc">en attente de modération</strong>.
+                Elle ne pourra être publiée qu’après approbation manuelle (contenu strictement réservé aux adultes 18+).
+              </p>
+              <label class="flex items-center gap-3 text-xs text-gris-editorial cursor-pointer">
+                <input type="checkbox" name="setAsHero" value="true" class="accent-rouge" />
+                Définir comme photographie principale (après approbation)
+              </label>
+            </div>
+
+            <p id="pub-error" class="hidden text-xs text-rouge-vif"></p>
+
+            <button
+              type="submit"
+              class="w-full py-3 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.25em] font-semibold transition-colors cursor-pointer"
+            >
+              Enregistrer la publication
+            </button>
+          </form>
+        </div>
+
+        <!-- GESTION DES COLLECTIONS -->
+        <div class="p-6 md:p-8 bg-anthracite/30 border border-anthracite">
+          <h2 class="font-serif text-2xl text-blanc mb-6">Collections</h2>
+          <form id="col-form" class="space-y-3 mb-6">
+            <div class="grid grid-cols-3 gap-3">
+              <input
+                name="code"
+                type="text"
+                placeholder="VOL. I"
+                class="bg-noir border border-anthracite px-3 py-2 text-xs text-blanc outline-none"
+              />
+              <input
+                name="title"
+                type="text"
+                placeholder="Titre de la collection"
+                required
+                class="col-span-2 bg-noir border border-anthracite px-3 py-2 text-xs text-blanc outline-none"
+              />
+            </div>
+            <input
+              name="description"
+              type="text"
+              placeholder="Description courte"
+              class="w-full bg-noir border border-anthracite px-3 py-2 text-xs text-blanc outline-none"
+            />
+            <button
+              type="submit"
+              class="w-full py-2.5 border border-rouge text-rouge-vif hover:bg-rouge hover:text-blanc text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
+            >
+              Créer la collection
+            </button>
+          </form>
+
+          {collections.length > 0 && (
+            <ul class="space-y-2 border-t border-anthracite pt-4">
+              {collections.map((c) => (
+                <li class="flex items-center justify-between text-xs py-2 border-b border-anthracite/50">
+                  <span class="text-blanc">{c.code} — {c.title}</span>
+                  <button
+                    type="button"
+                    data-delete-col={c.id}
+                    class="text-gris-editorial hover:text-rouge-vif cursor-pointer"
+                  >
+                    Supprimer
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <!-- LISTE DES PUBLICATIONS -->
+      <div class="lg:col-span-7 space-y-8">
+        {heroPub && (
+          <div class="p-6 md:p-8 bg-anthracite/30 border border-anthracite">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-serif text-2xl text-blanc">Ajustement de l’image principale</h2>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-rouge-vif font-semibold">
+                Aperçu en temps réel
+              </span>
+            </div>
+
+            <div class="relative aspect-[16/9] w-full overflow-hidden bg-noir border border-anthracite mb-6">
+              <img
+                id="hero-preview-img"
+                src={`/api/media/${heroPub.id}`}
+                alt={heroPub.title}
+                style={`object-position: ${heroFraming.posX}% ${heroFraming.posY}%; transform: scale(${heroFraming.zoom});`}
+                class="w-full h-full object-cover opacity-65"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-4 left-4 pointer-events-none">
+                <span class="font-serif text-xl sm:text-2xl font-bold text-blanc tracking-tight">
+                  TELEGRAM <span class="text-rouge-vif">HOTS KIDS</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div>
+                <label class="flex justify-between text-xs text-gris-editorial mb-1.5">
+                  <span>Horizontal</span>
+                  <span id="val-x">{heroFraming.posX}%</span>
+                </label>
+                <input id="range-x" type="range" min="0" max="100" value={heroFraming.posX} class="w-full accent-rouge" />
+              </div>
+              <div>
+                <label class="flex justify-between text-xs text-gris-editorial mb-1.5">
+                  <span>Vertical</span>
+                  <span id="val-y">{heroFraming.posY}%</span>
+                </label>
+                <input id="range-y" type="range" min="0" max="100" value={heroFraming.posY} class="w-full accent-rouge" />
+              </div>
+              <div>
+                <label class="flex justify-between text-xs text-gris-editorial mb-1.5">
+                  <span>Zoom</span>
+                  <span id="val-z">{heroFraming.zoom}x</span>
+                </label>
+                <input id="range-z" type="range" min="1" max="2.5" step="0.05" value={heroFraming.zoom} class="w-full accent-rouge" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                id="save-framing-btn"
+                type="button"
+                class="px-5 py-2.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.2em] font-semibold transition-colors cursor-pointer"
+              >
+                Enregistrer les ajustements
+              </button>
+              <button
+                id="reset-framing-btn"
+                type="button"
+                class="px-4 py-2.5 border border-anthracite hover:border-blanc text-gris-editorial hover:text-blanc text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
+              >
+                Réinitialiser
+              </button>
+              <button
+                id="cancel-framing-btn"
+                type="button"
+                class="px-4 py-2.5 border border-anthracite hover:border-rouge text-gris-editorial hover:text-blanc text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
+              >
+                Annuler
+              </button>
+              <span id="framing-status" class="text-xs text-rouge-vif hidden"></span>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <h2 class="font-serif text-2xl text-blanc mb-6">
+            Publications enregistrées
+            {pendingCount > 0 && (
+              <span class="ml-2 text-xs font-sans uppercase tracking-wider px-2.5 py-1 border border-amber-500/50 text-amber-400 align-middle">
+                {pendingCount} en attente
+              </span>
+            )}
+          </h2>
+        {publications.length === 0 ? (
+          <div class="p-12 border border-anthracite bg-anthracite/10 text-center text-sm text-gris-editorial">
+            Aucune publication pour le moment. Utilisez le formulaire ci-contre pour ajouter votre première photographie.
+          </div>
+        ) : (
+          <div class="space-y-4">
+            {publications.map((pub) => {
+              const modStatus = pub.moderationStatus ?? 'pending';
+              return (
+              <div class="p-4 bg-anthracite/25 border border-anthracite flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <img
+                    src={`/api/media/${pub.id}`}
+                    alt={pub.title}
+                    class="w-16 h-20 object-cover bg-noir border border-anthracite shrink-0"
+                  />
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class:list={[
+                        'text-[10px] uppercase tracking-wider px-2 py-0.5 border',
+                        modStatus === 'approved'
+                          ? 'border-emerald-500/60 text-emerald-400'
+                          : modStatus === 'rejected'
+                            ? 'border-red-500/60 text-red-400'
+                            : 'border-amber-500/60 text-amber-400',
+                      ]}>
+                        {modStatus === 'approved' ? 'Approuvée' : modStatus === 'rejected' ? 'Refusée' : 'En attente'}
+                      </span>
+                      <span class:list={[
+                        'text-[10px] uppercase tracking-wider px-2 py-0.5 border',
+                        pub.published && modStatus === 'approved'
+                          ? 'border-rouge text-rouge-vif'
+                          : 'border-gris-editorial/40 text-gris-editorial',
+                      ]}>
+                        {pub.published && modStatus === 'approved' ? 'Publiée' : 'Non publiée'}
+                      </span>
+                      {heroId === pub.id && (
+                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-rouge text-blanc">
+                          Une
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="font-serif text-lg text-blanc">{pub.title}</h3>
+                    <p class="text-xs text-gris-editorial">{pub.category}</p>
+                    {pub.moderatedAt && (
+                      <p class="text-[10px] text-gris-editorial/80 mt-0.5">
+                        Modérée par {pub.moderatedBy || 'admin'} le {new Date(pub.moderatedAt).toLocaleDateString('fr-FR')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <a
+                    href={`/admin/preview/${pub.id}`}
+                    class="px-3 py-1.5 border border-anthracite hover:border-blanc text-gris-editorial hover:text-blanc transition-colors"
+                  >
+                    Prévisualiser
+                  </a>
+                  {modStatus !== 'approved' && (
+                    <button
+                      type="button"
+                      data-moderate-pub={pub.id}
+                      data-status="approved"
+                      class="px-3 py-1.5 border border-emerald-500/60 text-emerald-400 hover:bg-emerald-600 hover:text-blanc transition-colors cursor-pointer"
+                    >
+                      Approuver
+                    </button>
+                  )}
+                  {modStatus !== 'rejected' && (
+                    <button
+                      type="button"
+                      data-moderate-pub={pub.id}
+                      data-status="rejected"
+                      class="px-3 py-1.5 border border-red-500/60 text-red-400 hover:bg-red-600 hover:text-blanc transition-colors cursor-pointer"
+                    >
+                      Refuser
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-toggle-pub={pub.id}
+                    data-published={String(pub.published)}
+                    disabled={modStatus !== 'approved'}
+                    class="px-3 py-1.5 border border-anthracite hover:border-rouge text-gris-editorial hover:text-blanc transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {pub.published ? 'Dépublier' : 'Publier'}
+                  </button>
+                  <button
+                    type="button"
+                    data-hero-pub={pub.id}
+                    disabled={modStatus !== 'approved'}
+                    class="px-3 py-1.5 border border-anthracite hover:border-rouge text-gris-editorial hover:text-blanc transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    Définir Une
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-pub={pub.id}
+                    class="px-3 py-1.5 border border-anthracite hover:border-rouge text-rouge-vif transition-colors cursor-pointer"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            );
+            })}
+          </div>
+        )}
+      </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ initialFraming: heroFraming }}>
+  const rangeX = document.getElementById('range-x');
+  const rangeY = document.getElementById('range-y');
+  const rangeZ = document.getElementById('range-z');
+  const valX = document.getElementById('val-x');
+  const valY = document.getElementById('val-y');
+  const valZ = document.getElementById('val-z');
+  const heroImg = document.getElementById('hero-preview-img');
+  const framingStatus = document.getElementById('framing-status');
+
+  function applyFraming(x, y, z) {
+    if (heroImg) {
+      heroImg.style.objectPosition = `${x}% ${y}%`;
+      heroImg.style.transform = `scale(${z})`;
+    }
+    if (valX) valX.textContent = `${x}%`;
+    if (valY) valY.textContent = `${y}%`;
+    if (valZ) valZ.textContent = `${z}x`;
+  }
+
+  [rangeX, rangeY, rangeZ].forEach((el) => {
+    el?.addEventListener('input', () => {
+      applyFraming(rangeX.value, rangeY.value, rangeZ.value);
+    });
+  });
+
+  document.getElementById('reset-framing-btn')?.addEventListener('click', () => {
+    if (rangeX && rangeY && rangeZ) {
+      rangeX.value = '50';
+      rangeY.value = '50';
+      rangeZ.value = '1';
+      applyFraming(50, 50, 1);
+    }
+  });
+
+  document.getElementById('cancel-framing-btn')?.addEventListener('click', () => {
+    if (rangeX && rangeY && rangeZ) {
+      rangeX.value = String(initialFraming.posX);
+      rangeY.value = String(initialFraming.posY);
+      rangeZ.value = String(initialFraming.zoom);
+      applyFraming(initialFraming.posX, initialFraming.posY, initialFraming.zoom);
+    }
+  });
+
+  document.getElementById('save-framing-btn')?.addEventListener('click', async () => {
+    if (!rangeX || !rangeY || !rangeZ) return;
+    const res = await fetch('/api/hero-framing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        posX: Number(rangeX.value),
+        posY: Number(rangeY.value),
+        zoom: Number(rangeZ.value),
+      }),
+    });
+    if (res.ok && framingStatus) {
+      framingStatus.textContent = 'Ajustements enregistrés.';
+      framingStatus.classList.remove('hidden');
+      setTimeout(() => framingStatus.classList.add('hidden'), 3000);
+    }
+  });
+</script>
+
+<script>
+  document.getElementById('logout-btn')?.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.href = '/admin/login';
+  });
+
+  const photoInput = document.getElementById('photo-input') as HTMLInputElement | null;
+  const previewBox = document.getElementById('preview-box');
+  const previewImg = document.getElementById('preview-img') as HTMLImageElement | null;
+
+  photoInput?.addEventListener('change', () => {
+    const file = photoInput.files?.[0];
+    if (file && previewBox && previewImg) {
+      previewImg.src = URL.createObjectURL(file);
+      previewBox.classList.remove('hidden');
+    }
+  });
+
+  const pubForm = document.getElementById('pub-form') as HTMLFormElement | null;
+  const pubError = document.getElementById('pub-error');
+
+  pubForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    pubError?.classList.add('hidden');
+    const formData = new FormData(pubForm);
+    const res = await fetch('/api/publications', {
+      method: 'POST',
+      body: formData,
+    });
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      const json = await res.json().catch(() => ({}));
+      if (pubError) {
+        pubError.textContent = json.error || 'Erreur lors de l’envoi.';
+        pubError.classList.remove('hidden');
+      }
+    }
+  });
+
+  const colForm = document.getElementById('col-form') as HTMLFormElement | null;
+  colForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(colForm);
+    const res = await fetch('/api/collections', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: data.get('code'),
+        title: data.get('title'),
+        description: data.get('description'),
+      }),
+    });
+    if (res.ok) window.location.reload();
+  });
+
+  document.querySelectorAll('[data-delete-col]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-delete-col');
+      const res = await fetch('/api/collections', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) window.location.reload();
+    });
+  });
+
+  document.querySelectorAll('[data-moderate-pub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-moderate-pub');
+      const status = btn.getAttribute('data-status');
+      const res = await fetch(`/api/publications/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          moderationStatus: status,
+          ...(status === 'rejected' ? { published: false } : {}),
+        }),
+      });
+      if (res.ok) window.location.reload();
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-pub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-toggle-pub');
+      const currentlyPublished = btn.getAttribute('data-published') === 'true';
+      const res = await fetch(`/api/publications/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ published: !currentlyPublished }),
+      });
+      if (res.ok) window.location.reload();
+    });
+  });
+
+  document.querySelectorAll('[data-hero-pub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-hero-pub');
+      const res = await fetch(`/api/publications/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ setAsHero: true }),
+      });
+      if (res.ok) window.location.reload();
+    });
+  });
+
+  document.querySelectorAll('[data-delete-pub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-delete-pub');
+      const res = await fetch(`/api/publications/${id}`, { method: 'DELETE' });
+      if (res.ok) window.location.reload();
+    });
+  });
+</script>

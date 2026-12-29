@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Emplacements réservés pour les futurs liens d'accès
+const TELEGRAM_URL = '#';
+const WHATSAPP_URL = '#';
+---
+
+<BaseLayout
+  title="Espaces Privés — TELEGRAM HOTS KIDS"
+  description="Accédez aux espaces privés Telegram et WhatsApp de TELEGRAM HOTS KIDS."
+>
+  <section class="py-20 md:py-28 bg-gris-clair">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-14">
+        <span class="inline-block text-xs uppercase tracking-[0.35em] text-rouge font-semibold border border-rouge/40 px-3 py-1 rounded-sm mb-6">
+          Accès Privilégié • 18+
+        </span>
+        <h1 class="font-serif text-4xl md:text-6xl text-noir mb-6">
+          Nos Espaces Privés
+        </h1>
+        <p class="text-gris-editorial text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+          Retrouvez nos vidéos et publications privées directement sur nos plateformes officielles.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- CARTE 1 — TELEGRAM -->
+        <div class="group p-8 md:p-10 bg-blanc border border-gris-moyen hover:border-rouge rounded-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-full bg-gris-clair border border-gris-moyen group-hover:border-rouge/60 flex items-center justify-center mb-6 transition-colors">
+              <svg class="w-7 h-7 text-noir group-hover:text-rouge transition-colors" viewBox="0 0 24 24" fill="currentColor" aria-label="Logo Telegram">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+            </div>
+            <h2 class="font-serif text-2xl md:text-3xl text-noir mb-3">
+              Accéder sur Telegram
+            </h2>
+            <p class="text-gris-editorial text-sm md:text-base leading-relaxed mb-8">
+              Retrouvez nos vidéos et publications privées sur notre espace Telegram.
+            </p>
+          </div>
+          <a
+            href={TELEGRAM_URL}
+            class="inline-block text-center w-full sm:w-auto px-7 py-3.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.22em] font-semibold rounded-md transition-colors"
+          >
+            Voir sur Telegram
+          </a>
+        </div>
+
+        <!-- CARTE 2 — WHATSAPP -->
+        <div class="group p-8 md:p-10 bg-blanc border border-gris-moyen hover:border-rouge rounded-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-full bg-gris-clair border border-gris-moyen group-hover:border-rouge/60 flex items-center justify-center mb-6 transition-colors">
+              <svg class="w-7 h-7 text-noir group-hover:text-rouge transition-colors" viewBox="0 0 24 24" fill="currentColor" aria-label="Logo WhatsApp">
+                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.797-.938 1.016-1.25.219-.313.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/>
+              </svg>
+            </div>
+            <h2 class="font-serif text-2xl md:text-3xl text-noir mb-3">
+              Accéder sur WhatsApp
+            </h2>
+            <p class="text-gris-editorial text-sm md:text-base leading-relaxed mb-8">
+              Rejoignez notre communauté privée et accédez à nos contenus sur WhatsApp.
+            </p>
+          </div>
+          <a
+            href={WHATSAPP_URL}
+            class="inline-block text-center w-full sm:w-auto px-7 py-3.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.22em] font-semibold rounded-md transition-colors"
+          >
+            Voir sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

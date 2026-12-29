@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPublishedPublications } from '../lib/storage';
+
+const publications = getPublishedPublications();
+const emptySlots = [1, 2, 3, 4, 5, 6, 7, 8];
+---
+
+<BaseLayout
+  title="Galerie — TELEGRAM HOTS KIDS"
+  description="Galerie photographique éditoriale de TELEGRAM HOTS KIDS."
+>
+  <section class="py-16 md:py-24 border-b border-gris-moyen bg-blanc">
+    <div class="max-w-7xl mx-auto px-6">
+      <span class="text-xs uppercase tracking-[0.3em] text-rouge font-semibold block mb-3">
+        Galerie Éditoriale
+      </span>
+      <h1 class="font-serif text-3xl sm:text-4xl md:text-6xl font-bold text-noir mb-4">
+        Publications
+      </h1>
+      <p class="text-gris-editorial max-w-2xl text-base leading-relaxed">
+        Séries photographiques officielles du magazine.
+        Toutes les personnes représentées sont exclusivement majeures.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-20 bg-gris-clair">
+    <div class="max-w-7xl mx-auto px-6">
+      {publications.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {publications.map((item) => (
+            <a
+              href={`/publications/${item.slug}`}
+              class="group bg-blanc border border-gris-moyen rounded-lg overflow-hidden shadow-sm hover:shadow-md hover:border-rouge/60 transition-all duration-300 flex flex-col"
+            >
+              <div class="aspect-[3/4] w-full overflow-hidden bg-gris-clair">
+                <img
+                  src={`/api/media/${item.id}`}
+                  alt={item.title}
+                  loading="lazy"
+                  class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="text-[11px] uppercase tracking-[0.2em] text-rouge font-semibold block mb-1.5">
+                    {item.category}
+                  </span>
+                  <h2 class="font-serif text-xl text-noir mb-1 group-hover:text-rouge transition-colors">
+                    {item.title}
+                  </h2>
+                </div>
+                {item.description && (
+                  <p class="text-xs text-gris-editorial line-clamp-2 mt-2">
+                    {item.description}
+                  </p>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {emptySlots.map(() => (
+            <div class="bg-blanc border border-gris-moyen rounded-lg overflow-hidden">
+              <div class="aspect-[3/4] bg-gris-clair border-b border-gris-moyen flex items-center justify-center">
+                <span class="text-[11px] uppercase tracking-[0.25em] text-gris-editorial/60">
+                  Espace réservé
+                </span>
+              </div>
+              <div class="p-5 h-24"></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

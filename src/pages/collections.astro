@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllCollections, getPublishedPublications } from '../lib/storage';
+
+const collections = getAllCollections();
+const published = getPublishedPublications();
+const emptySlots = [1, 2, 3];
+---
+
+<BaseLayout
+  title="Collections — TELEGRAM HOTS KIDS"
+  description="Collections thématiques du magazine TELEGRAM HOTS KIDS."
+>
+  <section class="py-16 md:py-24 border-b border-gris-moyen bg-blanc">
+    <div class="max-w-7xl mx-auto px-6">
+      <span class="text-xs uppercase tracking-[0.3em] text-rouge font-semibold block mb-3">
+        Archives & Thématiques
+      </span>
+      <h1 class="font-serif text-3xl sm:text-4xl md:text-6xl font-bold text-noir mb-4">
+        Collections
+      </h1>
+      <p class="text-gris-editorial max-w-2xl text-base leading-relaxed">
+        Les collections thématiques regroupent les séries par univers visuel et direction artistique.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-20 bg-gris-clair">
+    <div class="max-w-7xl mx-auto px-6">
+      {collections.length > 0 ? (
+        <div class="space-y-16">
+          {collections.map((col) => {
+            const colPubs = published.filter((p) => p.collectionId === col.id);
+            return (
+              <div class="bg-blanc border border-gris-moyen rounded-lg p-6 md:p-10 shadow-sm">
+                <div class="mb-8 border-b border-gris-moyen pb-6">
+                  <span class="text-xs uppercase tracking-[0.25em] text-rouge font-semibold block mb-2">
+                    {col.code}
+                  </span>
+                  <h2 class="font-serif text-3xl text-noir mb-2">{col.title}</h2>
+                  {col.description && (
+                    <p class="text-sm text-gris-editorial max-w-2xl">{col.description}</p>
+                  )}
+                </div>
+
+                {colPubs.length > 0 ? (
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {colPubs.map((item) => (
+                      <a
+                        href={`/publications/${item.slug}`}
+                        class="group bg-gris-clair border border-gris-moyen rounded-lg overflow-hidden hover:border-rouge/60 transition-all"
+                      >
+                        <div class="aspect-[3/4] w-full overflow-hidden">
+                          <img
+                            src={`/api/media/${item.id}`}
+                            alt={item.title}
+                            loading="lazy"
+                            class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                          />
+                        </div>
+                        <div class="p-4 bg-blanc">
+                          <h3 class="font-serif text-lg text-noir group-hover:text-rouge transition-colors">
+                            {item.title}
+                          </h3>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <p class="text-xs uppercase tracking-[0.2em] text-gris-editorial">
+                    Aucune publication publiée dans cette collection pour le moment.
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {emptySlots.map(() => (
+            <div class="aspect-[4/5] rounded-lg border border-gris-moyen bg-blanc flex items-center justify-center p-8">
+              <span class="text-xs uppercase tracking-[0.25em] text-gris-editorial/60 text-center">
+                Collection en attente
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

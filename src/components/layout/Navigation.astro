@@ -1,0 +1,39 @@
+---
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+const navItems: NavItem[] = [
+  { label: 'À la une', href: '/' },
+  { label: 'Galerie', href: '/series' },
+  { label: 'Collections', href: '/collections' },
+  { label: 'Premium', href: '/premium' },
+  { label: 'À propos', href: '/a-propos' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<nav aria-label="Navigation principale" class="flex items-center gap-6 md:gap-8">
+  {navItems.map((item) => {
+    const isActive =
+      item.href === '/'
+        ? currentPath === '/'
+        : currentPath.startsWith(item.href);
+    return (
+      <a
+        href={item.href}
+        class:list={[
+          'text-xs md:text-sm uppercase tracking-[0.18em] transition-colors duration-200',
+          isActive
+            ? 'text-rouge border-b-2 border-rouge pb-1 font-semibold'
+            : 'text-gris-editorial hover:text-noir',
+        ]}
+        aria-current={isActive ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    );
+  })}
+</nav>

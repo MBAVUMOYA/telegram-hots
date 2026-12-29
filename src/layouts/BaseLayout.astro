@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'TELEGRAM HOTS KIDS — Magazine photographique éditorial',
+  description = 'Magazine photographique éditorial réservé aux adultes. Esthétique blanc, noir et rouge profond.',
+} = Astro.props;
+
+const isAdminRoute = Astro.url.pathname.startsWith('/admin');
+const ageVerifiedCookie = Astro.cookies.get('thk_age_verified')?.value === '1';
+const showAgeGate = !isAdminRoute && !ageVerifiedCookie;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="rating" content="adult" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body>
+    {showAgeGate && (
+      <div
+        id="age-gate-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="age-gate-title"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-noir/95 backdrop-blur-md p-6 text-blanc"
+      >
+        <div class="w-full max-w-md border border-anthracite bg-noir p-8 shadow-2xl text-center space-y-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-full border border-rouge text-rouge-vif font-serif text-xl font-bold mx-auto">
+            18+
+          </div>
+          <div class="space-y-2">
+            <h2 id="age-gate-title" class="font-serif text-2xl font-bold text-blanc">
+              Accès réservé aux adultes
+            </h2>
+            <p class="text-sm text-gris-moyen leading-relaxed">
+              Ce site est strictement réservé aux personnes âgées de <strong>18 ans ou plus</strong>.
+              En poursuivant, vous confirmez être majeur(e) selon la législation de votre pays.
+            </p>
+            <p class="text-[11px] text-gris-moyen/70 leading-relaxed pt-1">
+              Note : cette déclaration sur l’honneur ne constitue pas une vérification officielle d’identité ou d’âge.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button
+              id="age-gate-confirm"
+              type="button"
+              class="flex-1 min-h-[44px] px-5 py-3 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.18em] font-bold rounded transition-colors cursor-pointer"
+            >
+              J’ai 18 ans ou plus
+            </button>
+            <a
+              href="https://www.google.com"
+              class="flex-1 min-h-[44px] inline-flex items-center justify-center px-5 py-3 border border-anthracite hover:border-blanc text-gris-moyen hover:text-blanc text-xs uppercase tracking-[0.18em] font-semibold rounded transition-colors"
+            >
+              Quitter
+            </a>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <Header />
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer />
+
+    {showAgeGate && (
+      <script is:inline>
+        const btn = document.getElementById('age-gate-confirm');
+        const overlay = document.getElementById('age-gate-overlay');
+        if (btn && overlay) {
+          document.body.style.overflow = 'hidden';
+          btn.addEventListener('click', () => {
+            const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `thk_age_verified=1; Path=/; Max-Age=2592000; SameSite=Lax${secureFlag}`;
+            overlay.remove();
+            document.body.style.overflow = '';
+          });
+        }
+      </script>
+    )}
+  </body>
+</html>

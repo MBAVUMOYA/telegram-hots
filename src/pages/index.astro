@@ -1,0 +1,315 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  getPublishedPublications,
+  getAllCollections,
+  getHeroPublication,
+  getHeroFraming,
+} from '../lib/storage';
+
+const published = getPublishedPublications();
+const collections = getAllCollections();
+const heroPub = getHeroPublication();
+const heroFraming = getHeroFraming();
+
+const emptyPublicationSlots = [1, 2, 3, 4];
+const emptyCollectionSlots = [1, 2, 3];
+
+// Emplacements réservés pour les futurs liens d'accès
+const TELEGRAM_URL = 'https://t.me/+y4l44uteMA9lYTQ0';
+const WHATSAPP_URL = '#';
+---
+
+<BaseLayout title="TELEGRAM HOTS KIDS — Magazine photographique éditorial">
+  <!-- 2. GRANDE BANNIÈRE D'ACCUEIL -->
+  <section class="relative min-h-[78vh] flex items-end pb-16 md:pb-24 overflow-hidden bg-noir text-blanc">
+    {heroPub && (
+      <img
+        src={`/api/media/${heroPub.id}`}
+        alt={heroPub.title}
+        loading="eager"
+        style={`object-position: ${heroFraming.posX}% ${heroFraming.posY}%; transform: scale(${heroFraming.zoom});`}
+        class="absolute inset-0 w-full h-full object-cover opacity-55 transition-transform duration-300"
+      />
+    )}
+    <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/60 to-rouge/20"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-noir/90 via-noir/40 to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 w-full animate-fade-in-up">
+      <div class="inline-flex items-center gap-3 mb-6">
+        <span class="h-px w-8 sm:w-10 bg-rouge-vif"></span>
+        <span class="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-rouge-vif font-bold">
+          🔞 Édition Numérique • Réservé aux adultes (18+)
+        </span>
+      </div>
+
+      <h1 class="font-serif hero-title font-bold tracking-tight text-blanc mb-6">
+        TELEGRAM<br />
+        <span class="text-rouge-vif">HOTS KIDS</span>
+      </h1>
+
+      <p class="text-gris-moyen text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed mb-10 font-normal">
+        {heroPub?.description ||
+          'Magazine photographique éditorial indépendant dédié à la lumière, à l’élégance nocturne et à la direction artistique sans compromis.'}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <a
+          href="/series"
+          class="min-h-[44px] inline-flex items-center justify-center px-7 py-3.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.22em] font-bold rounded-md shadow-md transition-all duration-300"
+        >
+          Voir la galerie
+        </a>
+        <a
+          href="/premium"
+          class="min-h-[44px] inline-flex items-center justify-center px-7 py-3.5 border border-blanc/40 hover:border-blanc text-blanc text-xs uppercase tracking-[0.22em] font-semibold rounded-md transition-all duration-300"
+        >
+          ✦ Espaces Privés
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PRÉSENTATION DU MAGAZINE -->
+  <section class="py-20 md:py-28 border-b border-gris-moyen bg-blanc">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-5">
+        <span class="text-xs uppercase tracking-[0.3em] text-rouge font-semibold block mb-4">
+          01 / Manifeste
+        </span>
+        <h2 class="font-serif text-3xl md:text-5xl text-noir leading-tight">
+          Une vision éditoriale exigeante, entre ombre et carmin.
+        </h2>
+      </div>
+      <div class="lg:col-span-7 space-y-6 text-gris-editorial text-base md:text-lg leading-relaxed">
+        <p>
+          <strong class="text-noir font-semibold">TELEGRAM HOTS KIDS</strong> réunit des séries
+          photographiques exclusives centrées sur le portrait contemporain, la composition et l’émotion pure.
+        </p>
+        <p>
+          Conçu comme un objet de collection numérique, le magazine propose des numéros thématiques
+          soignés, dans un équilibre élégant entre blanc lumineux, noir profond et rouge carmin.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. GALERIE DES DERNIÈRES PUBLICATIONS -->
+  <section id="publications" class="py-20 md:py-28 border-b border-gris-moyen bg-gris-clair">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div>
+          <span class="text-xs uppercase tracking-[0.3em] text-rouge font-bold block mb-3">
+            🔥 02 / À la une
+          </span>
+          <h2 class="font-serif text-3xl md:text-5xl font-bold text-noir">
+            Dernières Publications
+          </h2>
+        </div>
+        <a
+          href="/series"
+          class="text-xs uppercase tracking-[0.2em] text-rouge hover:text-noir font-semibold transition-colors"
+        >
+          Accéder à la galerie →
+        </a>
+      </div>
+
+      {published.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {published.slice(0, 4).map((item) => (
+            <article class="group bg-blanc border border-gris-moyen rounded-lg overflow-hidden shadow-sm hover:shadow-md hover:border-rouge/60 transition-all duration-300 flex flex-col">
+              <a href={`/publications/${item.slug}`} class="block aspect-[3/4] w-full overflow-hidden bg-gris-clair">
+                <img
+                  src={`/api/media/${item.id}`}
+                  alt={item.title}
+                  loading="lazy"
+                  class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+              </a>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                <a href={`/publications/${item.slug}`} class="block">
+                  <span class="text-[11px] uppercase tracking-[0.2em] text-rouge font-semibold block mb-1.5">
+                    {item.category}
+                  </span>
+                  <h3 class="font-serif text-xl text-noir mb-1 group-hover:text-rouge transition-colors">
+                    {item.title}
+                  </h3>
+                  {item.description && (
+                    <p class="text-xs text-gris-editorial line-clamp-2 mt-1.5">
+                      {item.description}
+                    </p>
+                  )}
+                </a>
+
+                <div class="flex flex-col gap-2 pt-2 border-t border-gris-moyen/60">
+                  <a
+                    href={TELEGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-2 bg-[#229ED9] hover:bg-[#1C88BD] text-blanc text-[11px] uppercase tracking-[0.14em] font-bold rounded transition-colors"
+                  >
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                    </svg>
+                    <span>Regarder sur Telegram</span>
+                  </a>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-2 bg-[#25D366] hover:bg-[#1EBE5D] text-blanc text-[11px] uppercase tracking-[0.14em] font-bold rounded transition-colors"
+                  >
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.797-.938 1.016-1.25.219-.313.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/>
+                    </svg>
+                    <span>Regarder sur WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {emptyPublicationSlots.map(() => (
+            <div class="bg-blanc border border-gris-moyen rounded-lg overflow-hidden">
+              <div class="aspect-[3/4] bg-gris-clair border-b border-gris-moyen flex items-center justify-center">
+                <span class="text-[11px] uppercase tracking-[0.25em] text-gris-editorial/60">
+                  Espace réservé
+                </span>
+              </div>
+              <div class="p-5 h-24"></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 5. APERÇU DES COLLECTIONS -->
+  <section id="collections" class="py-20 md:py-28 border-b border-gris-moyen bg-blanc">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div>
+          <span class="text-xs uppercase tracking-[0.3em] text-rouge font-semibold block mb-3">
+            03 / Archives & Thématiques
+          </span>
+          <h2 class="font-serif text-3xl md:text-5xl text-noir">
+            Aperçu des Collections
+          </h2>
+        </div>
+        <a
+          href="/collections"
+          class="text-xs uppercase tracking-[0.2em] text-rouge hover:text-noir font-semibold transition-colors"
+        >
+          Voir les collections →
+        </a>
+      </div>
+
+      {collections.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {collections.map((col) => {
+            const firstPub = published.find((p) => p.collectionId === col.id);
+            return (
+              <a
+                href="/collections"
+                class="group relative aspect-[4/5] rounded-lg overflow-hidden border border-gris-moyen bg-noir shadow-sm hover:shadow-lg transition-all duration-300"
+              >
+                {firstPub && (
+                  <img
+                    src={`/api/media/${firstPub.id}`}
+                    alt={col.title}
+                    loading="lazy"
+                    class="absolute inset-0 w-full h-full object-cover object-center opacity-75 transition-transform duration-700 group-hover:scale-105"
+                  />
+                )}
+                <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent"></div>
+                <div class="relative z-10 h-full p-8 flex flex-col justify-end">
+                  <span class="text-xs uppercase tracking-[0.25em] text-rouge-vif font-semibold mb-2">
+                    {col.code}
+                  </span>
+                  <h3 class="font-serif text-3xl text-blanc mb-2">{col.title}</h3>
+                  {col.description && (
+                    <p class="text-sm text-gris-moyen leading-relaxed line-clamp-2">{col.description}</p>
+                  )}
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {emptyCollectionSlots.map(() => (
+            <div class="aspect-[4/5] rounded-lg border border-gris-moyen bg-gris-clair flex items-center justify-center p-8">
+              <span class="text-xs uppercase tracking-[0.25em] text-gris-editorial/60 text-center">
+                Collection en attente
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 6. ESPACE PREMIUM — PLATEFORMES D'ACCÈS -->
+  <section id="premium" class="py-20 md:py-28 bg-gris-clair">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-14">
+        <span class="inline-block text-xs uppercase tracking-[0.35em] text-rouge font-semibold border border-rouge/40 px-3 py-1 rounded-sm mb-5">
+          Accès Privilégié • 18+
+        </span>
+        <h2 class="font-serif text-4xl md:text-5xl text-noir">
+          Nos Espaces Privés
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- CARTE 1 — TELEGRAM -->
+        <div class="group p-8 md:p-10 bg-blanc border border-gris-moyen hover:border-rouge rounded-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-full bg-gris-clair border border-gris-moyen group-hover:border-rouge/60 flex items-center justify-center mb-6 transition-colors">
+              <svg class="w-7 h-7 text-noir group-hover:text-rouge transition-colors" viewBox="0 0 24 24" fill="currentColor" aria-label="Logo Telegram">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+            </div>
+            <h3 class="font-serif text-2xl md:text-3xl text-noir mb-3">
+              Accéder sur Telegram
+            </h3>
+            <p class="text-gris-editorial text-sm md:text-base leading-relaxed mb-8">
+              Retrouvez nos vidéos et publications privées sur notre espace Telegram.
+            </p>
+          </div>
+          <a
+            href={TELEGRAM_URL}
+            class="inline-block text-center w-full sm:w-auto px-7 py-3.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.22em] font-semibold rounded-md transition-colors"
+          >
+            Voir sur Telegram
+          </a>
+        </div>
+
+        <!-- CARTE 2 — WHATSAPP -->
+        <div class="group p-8 md:p-10 bg-blanc border border-gris-moyen hover:border-rouge rounded-lg shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-full bg-gris-clair border border-gris-moyen group-hover:border-rouge/60 flex items-center justify-center mb-6 transition-colors">
+              <svg class="w-7 h-7 text-noir group-hover:text-rouge transition-colors" viewBox="0 0 24 24" fill="currentColor" aria-label="Logo WhatsApp">
+                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.797-.938 1.016-1.25.219-.313.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/>
+              </svg>
+            </div>
+            <h3 class="font-serif text-2xl md:text-3xl text-noir mb-3">
+              Accéder sur WhatsApp
+            </h3>
+            <p class="text-gris-editorial text-sm md:text-base leading-relaxed mb-8">
+              Rejoignez notre communauté privée et accédez à nos contenus sur WhatsApp.
+            </p>
+          </div>
+          <a
+            href={WHATSAPP_URL}
+            class="inline-block text-center w-full sm:w-auto px-7 py-3.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.22em] font-semibold rounded-md transition-colors"
+          >
+            Voir sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

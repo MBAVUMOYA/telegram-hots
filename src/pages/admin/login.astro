@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { isAdminAuthenticated } from '../../lib/auth';
+
+if (isAdminAuthenticated(Astro.cookies)) {
+  return Astro.redirect('/admin');
+}
+---
+
+<BaseLayout title="Connexion Administration — TELEGRAM HOTS KIDS">
+  <section class="py-24 px-6 flex items-center justify-center min-h-[70vh]">
+    <div class="w-full max-w-md bg-anthracite/40 border border-anthracite p-8 md:p-10">
+      <div class="mb-8 text-center">
+        <span class="text-xs uppercase tracking-[0.3em] text-rouge-vif font-semibold block mb-2">
+          Accès Restreint
+        </span>
+        <h1 class="font-serif text-3xl text-blanc">Administration</h1>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label for="username" class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">
+            Identifiant
+          </label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            required
+            autocomplete="username"
+            class="w-full bg-noir border border-anthracite focus:border-rouge px-4 py-3 text-sm text-blanc outline-none transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="password" class="block text-xs uppercase tracking-[0.2em] text-gris-editorial mb-2">
+            Mot de passe
+          </label>
+          <div class="relative">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              class="w-full bg-noir border border-anthracite focus:border-rouge pl-4 pr-12 py-3 text-sm text-blanc outline-none transition-colors"
+            />
+            <button
+              id="toggle-password"
+              type="button"
+              aria-label="Afficher ou masquer le mot de passe"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-gris-editorial hover:text-blanc transition-colors cursor-pointer"
+            >
+              <svg id="eye-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+              <svg id="eye-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error" class="hidden text-xs text-rouge-vif"></p>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 bg-rouge hover:bg-rouge-vif text-blanc text-xs uppercase tracking-[0.25em] font-semibold transition-colors cursor-pointer"
+        >
+          Se connecter
+        </button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('login-form') as HTMLFormElement | null;
+  const errorEl = document.getElementById('login-error');
+  const passwordInput = document.getElementById('password') as HTMLInputElement | null;
+  const toggleBtn = document.getElementById('toggle-password');
+  const eyeOpen = document.getElementById('eye-open');
+  const eyeClosed = document.getElementById('eye-closed');
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!passwordInput) return;
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+    eyeOpen?.classList.toggle('hidden', isPassword);
+    eyeClosed?.classList.toggle('hidden', !isPassword);
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl?.classList.add('hidden');
+    const data = new FormData(form);
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: data.get('username'),
+        password: data.get('password'),
+      }),
+    });
+
+    if (res.ok) {
+      window.location.href = '/admin';
+    } else {
+      const json = await res.json().catch(() => ({}));
+      if (errorEl) {
+        errorEl.textContent = json.error || 'Identifiants invalides.';
+        errorEl.classList.remove('hidden');
+      }
+    }
+  });
+</script>
